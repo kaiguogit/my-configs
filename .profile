@@ -26,11 +26,11 @@ if [ -d "$HOME/.local/bin" ] ; then
     PATH="$HOME/.local/bin:$PATH"
 fi
 
-# Only start zsh in interactive terminal sessions (not for non-interactive commands)
-if [ -t 0 ]; then
-    zsh
-fi
 eval "$(ssh-agent -s)"
 if [ -f ~/.ssh/id_ed25519_1 ] ; then
     ssh-add ~/.ssh/id_ed25519_1
+fi
+# Only start zsh in interactive terminal sessions (not for non-interactive commands)
+if [ -t 0 ]; then
+    zsh
 fi

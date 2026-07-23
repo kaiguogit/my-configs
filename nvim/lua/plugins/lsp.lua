@@ -140,7 +140,14 @@ return {
 					{
 						"gd",
 						function()
-							require("vtsls").commands.goto_source_definition()
+							-- vtsls has a dedicated "source definition" (skips .d.ts); tsgo does
+							-- not, so fall back to the standard LSP definition when vtsls isn't
+							-- the attached TS server.
+							if #vim.lsp.get_clients({ bufnr = 0, name = "vtsls" }) > 0 then
+								require("vtsls").commands.goto_source_definition()
+							else
+								vim.lsp.buf.definition()
+							end
 						end,
 						desc = "Goto Source Definition",
 					},
@@ -154,8 +161,17 @@ return {
 					{
 						"<leader>oi",
 						function()
-							require("vtsls").commands.organize_imports()
-							-- lsp_action("source.organizeImports")
+							-- Use vtsls's command when attached; otherwise the standard
+							-- source.organizeImports code action (works on tsgo if it
+							-- implements it — preview support may vary).
+							if #vim.lsp.get_clients({ bufnr = 0, name = "vtsls" }) > 0 then
+								require("vtsls").commands.organize_imports()
+							else
+								vim.lsp.buf.code_action({
+									context = { only = { "source.organizeImports" }, diagnostics = {} },
+									apply = true,
+								})
+							end
 						end,
 						desc = "Organize Imports",
 					},
@@ -190,10 +206,10 @@ return {
 					{
 						"gl",
 						function()
-							local clients = vim.lsp.get_clients({ bufnr = 0, name = "vtsls" })
+							-- Show capabilities of whichever TS server is attached (tsgo or vtsls).
 							local vtsls_client = nil
-							for _, client in ipairs(clients) do
-								if client.name == "vtsls" then
+							for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
+								if client.name == "vtsls" or client.name == "tsgo" then
 									vtsls_client = client
 									break
 								end
@@ -335,7 +351,16 @@ return {
 							},
 						},
 					},
+					-- tsgo: Go-native TypeScript LSP (TS 7 / @typescript/native-preview),
+					-- installed via Mason (:MasonInstall tsgo). Much faster .ts IntelliSense.
+					-- Caveat: no Angular template support yet (needs TS 7.1 API + Angular's
+					-- tsgo work). To revert, set enabled=false here and remove enabled=false
+					-- from vtsls below.
+					tsgo = {},
 					vtsls = {
+						-- disabled in favor of tsgo; flip back to true (or delete this line)
+						-- to restore the JS-TypeScript language server (with Angular support).
+						enabled = false,
 						filetypes = {
 							"javascript",
 							"jsx",
@@ -529,6 +554,11 @@ return {
 						-- LazyVim.opts("mason-lspconfig.nvim").ensure_installed or {}
 					),
 					handlers = { setup },
+					-- mason-lspconfig v2 auto-enables every installed server via vim.lsp.enable,
+					-- which bypasses the `enabled = false` in opts.servers above. Exclude vtsls
+					-- so only tsgo runs for TypeScript. To switch back to vtsls: remove it from
+					-- this exclude list AND set enabled = true on vtsls in opts.servers.
+					automatic_enable = { exclude = { "vtsls" } },
 				})
 			end
 
