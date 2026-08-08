@@ -56,3 +56,18 @@ mkdir -p $SCRIPT_DIR/wezterm
 if [ -f ~/.wezterm.lua ]; then
     cp ~/.wezterm.lua $SCRIPT_DIR/wezterm/
 fi
+
+# claude code (only the hand-written config, not caches/history/credentials)
+CLAUDE_DIR=~/.claude
+mkdir -p $SCRIPT_DIR/claude
+for f in settings.json statusline-command.sh CLAUDE.md keybindings.json; do
+    if [ -f "$CLAUDE_DIR/$f" ]; then
+        cp "$CLAUDE_DIR/$f" $SCRIPT_DIR/claude/
+    fi
+done
+for d in skills agents commands certs; do
+    if [ -d "$CLAUDE_DIR/$d" ]; then
+        # -L: symlinked skills (e.g. ~/.agents/skills/*) are stored as real files
+        rsync -aL --delete "$CLAUDE_DIR/$d/" "$SCRIPT_DIR/claude/$d/"
+    fi
+done

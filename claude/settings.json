@@ -1,0 +1,66 @@
+{
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "NODE_EXTRA_CA_CERTS": "/home/kguo/.claude/certs/fgt1-ca.pem"
+  },
+  "model": "opus[1m]",
+  "statusLine": {
+    "type": "command",
+    "command": "bash ~/.claude/statusline-command.sh"
+  },
+  "enabledPlugins": {
+    "fos@fos": true,
+    "kguo@kguo": true
+  },
+  "extraKnownMarketplaces": {
+    "fos": {
+      "source": {
+        "source": "directory",
+        "path": "/home/kguo/build/fos-skills"
+      }
+    },
+    "kguo": {
+      "source": {
+        "source": "directory",
+        "path": "/home/kguo/build/kguo-skills"
+      }
+    }
+  },
+  "tui": "fullscreen",
+  "skipDangerousModePermissionPrompt": true,
+  "theme": "light",
+  "mcpServers": {
+    "fortigate": {
+      "command": "node",
+      "args": [
+        "/home/kguo/build/mcp/packages/fortigate/dist/index.js"
+      ],
+      "env": {
+        "FORTIGATE_MCP_CACHE_FILE": "/home/kguo/.fortigate-mcp-cache.json"
+      }
+    },
+    "gitlab": {
+      "command": "node",
+      "args": [
+        "/home/kguo/build/mcp/packages/gitlab/dist/index.js"
+      ],
+      "env": {
+        "GITLAB_USERNAME": "kguo",
+        "GITLAB_PASSWORD_FILE": "/home/kguo/.ftnt-mcp/password"
+      }
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest"
+      ]
+    }
+  },
+  "skills": {
+    "fix-all-sub-libs": {
+      "description": "Run verify, and when errors occur on individual sub-libs, run individual tasks to fix iteratively, committing after each fix, then retry verify until all errors are fixed.",
+      "prompt": "Run 'source ~/build/devtools/fos/fos_node_env && fos-npm run verify'. When it fails on a specific sub-lib (e.g. '@fos/user-saml:build'), run the individual task for that sub-lib using 'fos-npx nx run @fos/<lib-name>:<task>' (e.g. 'fos-npx nx run @fos/user-saml:build'). For format errors, use ':format-fix' (e.g. 'fos-npx nx run @fos/firewall-address:format-fix'). For lint errors, use ':lint-fix'. Fix the error, make a commit, then re-run the individual task until it passes. Once the individual task passes, re-run 'fos-npm run verify' to check all libs. Repeat this process until all errors are fixed and verify passes completely."
+    }
+  }
+}

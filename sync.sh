@@ -58,3 +58,19 @@ cp $SCRIPT_DIR/lazygit/config.yml ~/.config/lazygit/
 
 mkdir -p $SCRIPT_DIR/wezterm
 cp $SCRIPT_DIR/wezterm/.wezterm.lua ~/.wezterm.lua
+
+# claude code
+CLAUDE_DIR=$HOME/.claude
+mkdir -p $CLAUDE_DIR
+for f in settings.json statusline-command.sh CLAUDE.md keybindings.json; do
+    if [ -f "$SCRIPT_DIR/claude/$f" ]; then
+        cp "$SCRIPT_DIR/claude/$f" "$CLAUDE_DIR/$f"
+    fi
+done
+chmod +x $CLAUDE_DIR/statusline-command.sh 2>/dev/null
+for d in skills agents commands certs; do
+    if [ -d "$SCRIPT_DIR/claude/$d" ]; then
+        mkdir -p "$CLAUDE_DIR/$d"
+        cp -r "$SCRIPT_DIR/claude/$d/." "$CLAUDE_DIR/$d/"
+    fi
+done
