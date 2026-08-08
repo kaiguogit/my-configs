@@ -42,8 +42,8 @@ return {
 			end, {})
 
 			vim.keymap.set("v", "<leader>gsd", function()
-				vim.cmd("DiffviewOpen " .. get_visual_selection())
-			end, {})
+				vim.cmd("DiffviewOpen " .. get_visual_selection() .. "^!")
+			end, { desc = "Show diffview for current cursor selection commit hash against its immediate parent." })
 
 			-- Log current file history and patch
 			-- without remerge-diff

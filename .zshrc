@@ -159,6 +159,18 @@ alias lint-fix="fos-npm run lint-fix"
 alias lint="fos-npm run lint"
 alias watch_nx="npx nx watch --all -- echo \$NX_PROJECT_NAME \$NX_FILE_CHANGES"
 alias make="/fortidev/bin/make"
+memtop() {
+  ps -eo rss,pid,user,args --sort=-rss | head -15 | tail -n +2 | while read rss pid user args; do
+    local cwd=$(readlink /proc/$pid/cwd 2>/dev/null); [ -n "$cwd" ] || cwd=-
+    printf "%7.1fM  %7s  %-10s %-56s %-.100s\n" $((rss/1024.)) "$pid" "$user" "${cwd/#$HOME/~}" "$args"
+  done
+}
+cputop() {
+  ps -eo %cpu,pid,user,args --sort=-%cpu | head -15 | tail -n +2 | while read cpu pid user args; do
+    local cwd=$(readlink /proc/$pid/cwd 2>/dev/null); [ -n "$cwd" ] || cwd=-
+    printf "%5s%%  %7s  %-10s %-56s %-.100s\n" "$cpu" "$pid" "$user" "${cwd/#$HOME/~}" "$args"
+  done
+}
 
 
 source ~/build/devtools/fos/fos_node_env
@@ -230,3 +242,9 @@ fi
 
 # Load private credentials (not backed up)
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
+
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '/home/kguo/google-cloud-sdk/path.zsh.inc' ]; then . '/home/kguo/google-cloud-sdk/path.zsh.inc'; fi
+
+# The next line enables shell command completion for gcloud.
+if [ -f '/home/kguo/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/kguo/google-cloud-sdk/completion.zsh.inc'; fi

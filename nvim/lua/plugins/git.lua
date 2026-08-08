@@ -112,7 +112,7 @@ return {
 		config = true,
 		keys = {
 			{ "<leader>dfx", "<CMD>DiffviewClose<CR>", desc = "DiffviewClose" },
-			{ "<leader>dfh", ":DiffviewFileHistory --follow<CR>", desc = "DiffviewFileHistory", mode = { "n", "x" } },
+			{ "<leader>dfh", ":DiffviewFileHistory % --follow<CR>", desc = "DiffviewFileHistory", mode = { "n", "x" } },
 			{ "<leader>dfe", "<CMD>DiffviewToggleFiles<CR>", desc = "DiffviewToggleFiles" },
 			{ "<leader>dfo", "<CMD>DiffviewOpen<CR>", desc = "DiffviewOpen" },
 			{ "q", ":DiffviewClose<CR>", desc = "DiffviewClose", ft = { "DiffviewFiles", "DiffviewFileHistory" } },
