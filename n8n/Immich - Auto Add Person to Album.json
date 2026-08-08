@@ -1,0 +1,226 @@
+{
+  "name": "Immich - Auto Add Person to Album",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// Extract the list of photos from the previous step\n// Note: Immich puts them in 'assets' -> 'items'\nconst photos = items[0].json.assets.items;\n\n// Map to a simple list of IDs\nconst ids = photos.map(photo => photo.id);\n\n// Return data to n8n\nreturn {\n  json: {\n    ids: ids\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "532e8698-9d41-41b7-a24e-c5c8c02571ed",
+      "name": "Extract IDs",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "http://10.50.53.100:30041/api/albums/40aece3f-bb5f-4c3c-b9fb-cf01383f9129/assets",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"ids\": $json.ids } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "1ad7c8b2-a937-42b2-ad1c-e8380bda40a3",
+      "name": "Add to album",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "j5sH01SKbbHBI303",
+          "name": "immich api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "537d1414-e3c5-4bb9-a777-52264f151b5e",
+              "name": "PersonName",
+              "value": "Neo",
+              "type": "string"
+            },
+            {
+              "id": "dc54d126-4d91-4694-b7f8-88df7e02582b",
+              "name": "AlbumID",
+              "value": "40aece3f-bb5f-4c3c-b9fb-cf01383f9129",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "fe510d3c-72d4-4e54-8e3b-5b792b474f42",
+      "name": "Config: Name & Album"
+    },
+    {
+      "parameters": {
+        "url": "http://10.50.53.100:30041/api/search/person",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.PersonName }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        432,
+        0
+      ],
+      "id": "ff40aba8-fa10-41e9-904a-ad138aa736f6",
+      "name": "Find Person ID",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "j5sH01SKbbHBI303",
+          "name": "immich api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://10.50.53.100:30041/api/search/metadata",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"personIds\": [\n    \"{{ $json.id }}\"\n  ],\n  \"page\": 1,\n  \"size\": 1000\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "9cf7f9ff-53c6-4988-898f-742f55a3b3ed",
+      "name": "Fetch Assets",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "j5sH01SKbbHBI303",
+          "name": "immich api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 3
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "33cb4808-0736-43cc-b903-12ac2b4ea752",
+      "name": "Daily Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Extract IDs": {
+      "main": [
+        [
+          {
+            "node": "Add to album",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config: Name & Album": {
+      "main": [
+        [
+          {
+            "node": "Find Person ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Person ID": {
+      "main": [
+        [
+          {
+            "node": "Fetch Assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Assets": {
+      "main": [
+        [
+          {
+            "node": "Extract IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config: Name & Album",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to album": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2d30d78e-acd7-4529-a724-c0b4211b2350",
+  "meta": {
+    "instanceId": "ae1781dd20bfb47656c8f4d5d822d1dcfab358aa5d0c6cd5cdddc4ed21206694"
+  },
+  "nodeGroups": [],
+  "id": "tieCjtVnFqqdWnOc",
+  "tags": []
+}
