@@ -159,6 +159,9 @@ alias lint-fix="fos-npm run lint-fix"
 alias lint="fos-npm run lint"
 alias watch_nx="npx nx watch --all -- echo \$NX_PROJECT_NAME \$NX_FILE_CHANGES"
 alias make="/fortidev/bin/make"
+alias ll='eza -la --icons --git --header --group-directories-first'
+alias ls='eza --icons --group-directories-first'
+
 memtop() {
   ps -eo rss,pid,user,args --sort=-rss | head -15 | tail -n +2 | while read rss pid user args; do
     local cwd=$(readlink /proc/$pid/cwd 2>/dev/null); [ -n "$cwd" ] || cwd=-
@@ -248,3 +251,24 @@ if [ -f '/home/kguo/google-cloud-sdk/path.zsh.inc' ]; then . '/home/kguo/google-
 
 # The next line enables shell command completion for gcloud.
 if [ -f '/home/kguo/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/kguo/google-cloud-sdk/completion.zsh.inc'; fi
+
+# FOS AI
+source "$HOME/.fos-exp-ai/bin/env.sh"
+
+# opencode
+export PATH=/home/kguo/.opencode/bin:$PATH
+
+# A failed documentation sync stays failed until the next good run, so this
+# reminds every new shell until then.
+systemctl --user is-failed --quiet fortiagent-doc-sync.service 2>/dev/null &&
+  print -P "%F{red}doc-sync failed%f — see ~/.local/state/fortiagent/doc-sync.log, then: systemctl --user start fortiagent-doc-sync"
+
+# bun completions
+[ -s "/home/kguo/.bun/_bun" ] && source "/home/kguo/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+# Hutch
+export PATH='/home/kguo/.hutch/bin':"$PATH"

@@ -8,6 +8,7 @@ return {
 					opts.ensure_installed = opts.ensure_installed or {}
 					vim.list_extend(opts.ensure_installed, {
 						-- "js-debug-adapter",
+						"oxfmt",
 						"prettierd",
 						"angular-language-server",
 						"eslint-lsp",
@@ -18,7 +19,7 @@ return {
 		},
 		opts = {
 			formatters_by_ft = {
-				typescript = { "prettierd" },
+				typescript = { "oxfmt", "prettierd", stop_after_first = true },
 				lua = { "stylua" },
 				-- html = { "prettierd", stop_after_first = true },
 			},
