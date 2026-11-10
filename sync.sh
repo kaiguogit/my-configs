@@ -74,3 +74,5 @@ for d in skills agents commands certs; do
         cp -r "$SCRIPT_DIR/claude/$d/." "$CLAUDE_DIR/$d/"
     fi
 done
+# fclaude: separate claude-mem store (no-op until ~/.fos-exp-ai exists)
+"$SCRIPT_DIR/claude/fclaude-claude-mem.sh" || echo "fclaude-claude-mem failed; rerun claude/fclaude-claude-mem.sh"
