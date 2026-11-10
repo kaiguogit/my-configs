@@ -20,7 +20,7 @@ FC_HOME="$HOME/.fos-exp-ai"
 FC_CONFIG="$FC_HOME/claude"
 MEM_DIR="$FC_HOME/claude-mem"
 MEM_PORT="${FCLAUDE_MEM_PORT:-37746}"
-MEM_MODEL="${FCLAUDE_MEM_MODEL:-mimo-v2.6-flash}"
+MEM_MODEL="${FCLAUDE_MEM_MODEL:-flare}"
 
 if [ ! -d "$FC_CONFIG" ]; then
     echo "fclaude-claude-mem: $FC_CONFIG not found, run fclaude setup first; skipping"
