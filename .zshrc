@@ -175,6 +175,15 @@ cputop() {
   done
 }
 
+clip() {
+  local data
+  data=$(base64 | tr -d '\n')
+  if [ -n "$TMUX" ]; then
+    printf "\033Ptmux;\033\033]52;c;%s\a\033\\" "$data"
+  else
+    printf "\033]52;c;%s\a" "$data"
+  fi
+}
 
 source ~/build/devtools/fos/fos_node_env
 
@@ -185,6 +194,8 @@ export PATH="$PATH:/usr/java/jre1.8.0_261/bin"
 export PATH="$PATH:/home/kguo/bin/mongodb-linux-x86_64-ubuntu2004-4.4.3/bin"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$PATH:/home/kguo/build/devtools/git/contrib"
+
+export CLAUDE_MEM_ONLINE_OPTIN=false
 
 export CHROME_BIN=/usr/bin/google-chrome
 export CHROMIUM_BIN=/usr/bin/google-chrome

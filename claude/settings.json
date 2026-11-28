@@ -3,14 +3,32 @@
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "NODE_EXTRA_CA_CERTS": "/home/kguo/.claude/certs/fgt1-ca.pem"
   },
-  "model": "opus[1m]",
+  "includeCoAuthoredBy": false,
+  "model": "opus",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node /home/kguo/.claude/hooks/nx-guard.js"
+          }
+        ]
+      }
+    ]
+  },
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
     "fos@fos": true,
-    "kguo@kguo": true
+    "kguo@kguo": true,
+    "ecc@ecc": false,
+    "mattpocock-skills@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
+    "claude-mem@thedotmack": true
   },
   "extraKnownMarketplaces": {
     "fos": {
@@ -24,39 +42,35 @@
         "source": "directory",
         "path": "/home/kguo/build/kguo-skills"
       }
+    },
+    "ecc": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/affaan-m/ECC.git"
+      }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    }
+  },
+  "pluginConfigs": {
+    "ecc@ecc": {
+      "options": {
+        "hooks_enabled": true,
+        "hook_profile": "standard"
+      }
     }
   },
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
-  "theme": "light",
-  "mcpServers": {
-    "fortigate": {
-      "command": "node",
-      "args": [
-        "/home/kguo/build/mcp/packages/fortigate/dist/index.js"
-      ],
-      "env": {
-        "FORTIGATE_MCP_CACHE_FILE": "/home/kguo/.fortigate-mcp-cache.json"
-      }
-    },
-    "gitlab": {
-      "command": "node",
-      "args": [
-        "/home/kguo/build/mcp/packages/gitlab/dist/index.js"
-      ],
-      "env": {
-        "GITLAB_USERNAME": "kguo",
-        "GITLAB_PASSWORD_FILE": "/home/kguo/.ftnt-mcp/password"
-      }
-    },
-    "chrome-devtools": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "chrome-devtools-mcp@latest"
-      ]
-    }
-  },
+  "skipWorkflowUsageWarning": true,
+  "theme": "light-daltonized",
+  "autoCompactEnabled": true,
+  "precomputeCompactionEnabled": true,
+  "switchModelsOnFlag": true,
   "skills": {
     "fix-all-sub-libs": {
       "description": "Run verify, and when errors occur on individual sub-libs, run individual tasks to fix iteratively, committing after each fix, then retry verify until all errors are fixed.",
